@@ -47,7 +47,7 @@ cd kmp-template
 
 For Android release signing, copy `apps/android/keystore.properties.example` to `apps/android/keystore.properties` and fill in your keystore credentials. `keystore.properties` is gitignored.
 
-On iOS, Kotlin Toolchain generates `apps/ios/module.xcodeproj` on the first macOS build from `apps/ios/module.yaml` and `apps/ios/src/main.swift`.
+On iOS, Kotlin Toolchain generates `apps/ios/module.xcodeproj` on the first macOS build from `apps/ios/module.yaml` and `apps/ios/src/App.swift`.
 
 ## Rename Checklist
 
@@ -57,7 +57,7 @@ The template ships under package `nexus.kekkon.app` and app name `KMP Template`.
 2. Move package directories under `src/` and `test/` to match the new package path.
 3. Update `applicationId`, `versionCode`, and `versionName` in `apps/android/module.yaml`.
 4. Update `android:label` in `apps/android/src/AndroidManifest.xml`, window title in `apps/desktop/src/.../Main.kt`, `<title>` in `apps/web/resources/index.html`, and `appDirName` in `core/data/src@jvm/.../SettingsDataStore.jvm.kt`.
-5. Update `KmpTemplateApp` in `apps/ios/src/main.swift` and the repo badge URLs in `README.md`.
+5. Update `KmpTemplateApp` in `apps/ios/src/App.swift` and the repo badge URLs in `README.md`.
 
 ## Contributing
 
