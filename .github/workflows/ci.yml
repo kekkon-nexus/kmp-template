@@ -46,45 +46,45 @@ jobs:
           find app-shell apps core features -name '*.kt' -print0 \
             | xargs -0 java -jar ~/.cache/ktfmt/ktfmt.jar --kotlinlang-style --dry-run --set-exit-if-changed
 
-  build-linux:
-    name: Build & Test (JVM, Android, Web)
-    runs-on: ubuntu-latest
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Test & Build (JVM)
+            target: jvm
+            os: ubuntu-latest
+            cache_path: ~/.cache/JetBrains/Kotlin
+            command: |
+              ./kotlin test -p jvm
+              ./kotlin build -m desktop
+          - name: Build (Web)
+            target: web
+            os: ubuntu-latest
+            cache_path: ~/.cache/JetBrains/Kotlin
+            command: ./kotlin build -m web
+          - name: Build (Android)
+            target: android
+            os: ubuntu-latest
+            cache_path: ~/.cache/JetBrains/Kotlin
+            command: ./kotlin build -m android
+          - name: Build (iOS)
+            target: ios
+            os: macos-latest
+            cache_path: ~/Library/Caches/JetBrains/Kotlin
+            command: ./kotlin build -m ios
     steps:
       - uses: actions/checkout@v7
 
       - name: Cache Kotlin Toolchain
         uses: actions/cache@v6
         with:
-          path: ~/.cache/JetBrains/Kotlin
-          key: ktc-linux-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
+          path: ${{ matrix.cache_path }}
+          key: ktc-${{ matrix.target }}-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
           restore-keys: |
-            ktc-linux-
+            ktc-${{ matrix.target }}-
 
-      - name: Run JVM unit and Compose UI tests
-        run: ./kotlin test -p jvm
-
-      - name: Build Desktop
-        run: ./kotlin build -m desktop
-
-      - name: Build Web (Wasm)
-        run: ./kotlin build -m web
-
-      - name: Build Android
-        run: ./kotlin build -m android
-
-  build-ios:
-    name: Build (iOS)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Cache Kotlin Toolchain
-        uses: actions/cache@v6
-        with:
-          path: ~/Library/Caches/JetBrains/Kotlin
-          key: ktc-macos-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
-          restore-keys: |
-            ktc-macos-
-
-      - name: Build iOS
-        run: ./kotlin build -m ios
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.command }}
